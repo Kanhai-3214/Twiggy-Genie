@@ -1,0 +1,46 @@
+{
+  "project": "Twiggy Genie",
+  "test_suite": "MCP Tool Integration Tests",
+  "total_tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "pass_percentage": 100,
+  "results": [
+    {
+      "tool": "search_restaurants",
+      "status": "PASS"
+    },
+    {
+      "tool": "get_menu",
+      "status": "PASS"
+    },
+    {
+      "tool": "add_to_cart",
+      "status": "PASS"
+    },
+    {
+      "tool": "view_cart",
+      "status": "PASS"
+    },
+    {
+      "tool": "preview_order",
+      "status": "PASS"
+    },
+    {
+      "tool": "place_order",
+      "status": "PASS",
+      "test_type": "Invalid confirmation rejection"
+    },
+    {
+      "tool": "track_order",
+      "status": "PASS",
+      "test_type": "Nonexistent order rejection"
+    },
+    {
+      "tool": "cancel_order",
+      "status": "PASS",
+      "test_type": "Nonexistent order rejection"
+    }
+  ],
+  "note": "All eight MCP tool tests passed. Safety tests verified rejection of invalid requests."
+}

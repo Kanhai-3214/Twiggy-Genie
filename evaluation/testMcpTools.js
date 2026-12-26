@@ -9,8 +9,8 @@ const {
 // CONFIGURATION
 // ======================================
 
-const API_URL = "http://localhost:5000";
-const MCP_URL = "http://localhost:5001/mcp";
+const API_URL = "https://twiggy-genie-nm10.onrender.com";
+const MCP_URL = "https://twiggy-genie-nm10.onrender.com/mcp";
 
 const EMAIL = process.env.TEST_EMAIL || "test@example.com";
 const PASSWORD = process.env.TEST_PASSWORD || "Test@12345";
