@@ -16,6 +16,7 @@ const restaurantRoutes = require("./routes/restaurants");
 const cartRoutes = require("./routes/cart");
 const orderRoutes = require("./routes/orders");
 const aiRoutes = require("./routes/ai");
+const evaluationRoutes = require("./routes/evaluation");
 const mcpRoutes = require("./mcp/mcpServer");
 
 // Initialize Express
@@ -31,6 +32,7 @@ app.use("/api/restaurants", restaurantRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/eval", evaluationRoutes);
 
 // MCP endpoint: /mcp
 app.use("/", mcpRoutes);
