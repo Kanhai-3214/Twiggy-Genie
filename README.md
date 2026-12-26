@@ -1,28 +1,10 @@
-# Twiggy Genie 🍔
+# Twiggy Genie
 
 **AI-Powered Food Ordering Application**
 
-Twiggy Genie is an AI-powered food ordering platform that allows users to discover restaurants, explore menus, manage their carts, and place orders using a web interface and an AI assistant called Genie.
+Twiggy Genie is an AI-powered food ordering platform that allows users to discover restaurants, explore menus, manage carts, and place orders through a web interface and an AI assistant called Genie.
 
-## 🌐 Live Application
-
-- **Frontend:** https://twiggy-genie-1vnvh.onrender.com
-- **Backend API:** https://twiggy-genie-nm10.onrender.com
-- **GitHub Repository:** https://github.com/Kanhai-3214/Twiggy-Genie
-
-## 🚀 Key Features
-
-- User registration and login with authentication.
-- Restaurant discovery and menu browsing.
-- Cart management and order placement.
-- Order tracking and cancellation.
-- Dietary preferences.
-- AI-powered food discovery through Genie.
-- MCP integration with eight food-ordering tools.
-- Order preview and confirmation workflow.
-- SQLite database for persistent application data.
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 **Frontend**
 - React.js
@@ -40,11 +22,10 @@ Twiggy Genie is an AI-powered food ordering platform that allows users to discov
 - Model Context Protocol (MCP)
 - Zod
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 TwiggyGennie/
-│
 ├── backend/
 │   └── src/
 │       ├── mcp/
@@ -55,30 +36,31 @@ TwiggyGennie/
 │       │   ├── auth.js
 │       │   ├── cart.js
 │       │   ├── orders.js
-│       │   └── restaurants.js
+│       │   ├── restaurants.js
+│       │   └── evaluation.js
 │       ├── database.js
 │       └── server.js
-│
 ├── frontend/
 │   └── src/
 │       ├── components/
 │       ├── pages/
 │       ├── App.jsx
 │       └── main.jsx
-│
 ├── evaluation/
 │   ├── evaluation-results.json
+│   ├── mcp-tool-test-results.json
+│   ├── prompt-injection-test-results.json
 │   ├── runEvaluation.js
 │   ├── testMcp.js
 │   └── testMcpTools.js
-│
+├── .env.example
 ├── index.js
 ├── package.json
 ├── README.md
 └── ARCHITECTURE.md
 ```
 
-## ⚙️ Local Setup
+## Local Setup
 
 ### 1. Clone the repository
 
@@ -95,16 +77,19 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env` file in the project root.
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+Configure your own credentials:
 
 ```env
-PORT=5000
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=your_gemini_model_here
 MCP_URL=http://localhost:5000/mcp
+PORT=5000
+JWT_SECRET=your_own_jwt_secret
 ```
 
-Never commit real API keys or secrets.
+Never commit actual API keys, passwords, or secrets to GitHub.
 
 ### 4. Start the backend
 
@@ -124,7 +109,7 @@ npm run dev
 
 Open the local URL displayed by Vite.
 
-## 🔌 MCP Tools
+## MCP Tools
 
 The MCP server exposes eight food-ordering tools:
 
@@ -139,28 +124,32 @@ The MCP server exposes eight food-ordering tools:
 
 **MCP endpoint:** `/mcp`
 
-The MCP endpoint requires bearer-token authentication.
+The MCP endpoint uses bearer-token authentication.
 
-## 🧪 Testing and Evaluation
+## Testing and Evaluation
 
-The project includes evaluation and MCP testing scripts in the `evaluation/` directory.
+The project includes automated evaluation and MCP integration tests in the `evaluation/` directory.
 
-- `runEvaluation.js`
-- `testMcp.js`
-- `testMcpTools.js`
-- `evaluation-results.json`
+**Recorded test results:**
+- Automated evaluation: 25/25 tests passed (100%).
+- MCP tool integration: 8/8 tests passed (100%).
+- Prompt-injection security test: 1/1 manual test passed.
 
-Evaluation results and test coverage should be updated with the actual test execution results.
+The automated evaluation results are recorded in `evaluation-results.json`. Manual semantic and safety review is still required for the automated evaluation cases.
 
-## 🚀 Deployment
+## Deployment
 
 The application is deployed using Render.
 
-- Frontend: Render Static Site
-- Backend: Render Web Service
-- Database: SQLite
+- **Frontend:** https://twiggy-genie-1vnvh.onrender.com
+- **Backend:** https://twiggy-genie-nm10.onrender.com
+- **Backend health check:** https://twiggy-genie-nm10.onrender.com/health
 
-## 👨‍💻 Project
+**Hosting:** Render Static Site (frontend) and Render Web Service (backend).
+
+**Database:** SQLite.
+
+## Project Information
 
 **Project Name:** Twiggy Genie
 

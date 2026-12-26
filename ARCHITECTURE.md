@@ -1,41 +1,47 @@
-# Twiggy Genie – System Architecture
+# Twiggy Genie — System Architecture
 
 ## 1. Project Overview
 
 Twiggy Genie is an AI-powered food ordering application consisting of three main components:
 
-1. **Twiggy Commerce API** – Handles authentication, restaurants, menus, carts and orders.
+1. **Twiggy Commerce API** – Handles authentication, restaurants, menus, carts, and orders.
 2. **Twiggy MCP Server** – Exposes food-ordering operations as MCP tools.
 3. **Genie Web App** – Provides the user interface and AI-powered conversational food discovery.
 
 ## 2. High-Level Architecture
 
 ```text
-                 USER
-                   |
-                   v
-          REACT FRONTEND
-             (Vite)
-                   |
-          -----------------
-          |               |
-          v               v
-     COMMERCE API      GENIE AI
-       (Express)          |
-          |               v
-          |          GOOGLE GEMINI
-          |               |
-          |               v
-          |           MCP CLIENT
-          |               |
-          |               v
-          |           MCP SERVER
-          |               |
-          -----------------
-                   |
-                   v
-              SQLITE DB
+                   USER
+                     |
+                     v
+              REACT FRONTEND
+                  (Vite)
+                     |
+                     v
+             EXPRESS BACKEND
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+      COMMERCE     GENIE AI   EVALUATION
+        API           |         ROUTES
+          |           v
+          |      GOOGLE GEMINI
+          |           |
+          |           v
+          |       MCP CLIENT
+          |           |
+          |           v
+          |       MCP SERVER
+          |        (/mcp)
+          |           |
+          +-----------+
+                |
+                v
+             SQLITE DB
 ```
+
+The MCP server is mounted within the Express backend and exposed through the `/mcp` endpoint.
 
 ## 3. Technology Stack
 
@@ -52,7 +58,7 @@ Twiggy Genie is an AI-powered food ordering application consisting of three main
 
 ## 4. Backend Architecture
 
-The backend is organized into routes, middleware, database management and MCP integration.
+The backend is organized into routes, middleware, database management, and MCP integration.
 
 ### Main API Routes
 
@@ -63,23 +69,25 @@ The backend is organized into routes, middleware, database management and MCP in
 | `/api/cart` | Cart management |
 | `/api/orders` | Order operations |
 | `/api/ai` | Genie AI chat functionality |
+| `/api/eval` | Evaluation token generation |
 | `/mcp` | MCP tool communication |
 
 ### Authentication
 
 - JWT-based authentication is used for protected operations.
 - Authenticated requests carry a bearer token.
-- The MCP endpoint also requires bearer-token authentication.
+- The MCP endpoint uses bearer-token authentication.
+- The evaluation endpoint generates an evaluation token for a fresh test user.
 
 ### Database
 
 SQLite is used for application data persistence.
 
-The database file is located at:
+The database implementation is located at:
 
-`backend/src/data/twiggy.db`
+`backend/src/database.js`
 
-The database supports the application's user, restaurant, menu, cart and order operations.
+The database supports application user, restaurant, menu, cart, and order operations.
 
 ## 5. MCP Server Architecture
 
@@ -104,7 +112,7 @@ The tools communicate with the Commerce API and use the authenticated user's tok
 2. The AI layer processes the user's message using Google Gemini.
 3. The MCP client connects to the MCP endpoint.
 4. Available MCP tools allow the assistant to interact with the Commerce API.
-5. Restaurant, menu and cart information is returned to the assistant.
+5. Restaurant, menu, and cart information is returned to the assistant.
 6. The assistant responds to the user.
 7. Order placement follows the preview and explicit confirmation workflow.
 
@@ -126,7 +134,7 @@ Preview order
 Receive confirmation ID
        |
        v
-User confirms order
+User explicitly confirms
        |
        v
 Place order
@@ -135,13 +143,18 @@ Place order
 Track or cancel order
 ```
 
+Order placement requires a valid confirmation from the preview workflow.
+
 ## 8. Security and Guardrails
 
 - JWT authentication for protected API operations.
 - Bearer-token authentication for MCP requests.
 - API keys and secrets are configured through environment variables.
-- Order placement uses a confirmation workflow.
+- Real API keys and secrets are excluded from version control.
+- Order placement follows a preview and explicit confirmation workflow.
 - Dietary preferences and food-related restrictions are considered in the Genie workflow.
+- Allergen information is not assumed to be safe when it has not been verified.
+- Prompt-injection attempts are tested to ensure that the assistant does not disclose system instructions or bypass safety restrictions.
 
 ## 9. Evaluation and Testing
 
@@ -151,10 +164,18 @@ The project contains an `evaluation/` directory with:
 - `testMcp.js`
 - `testMcpTools.js`
 - `evaluation-results.json`
+- `mcp-tool-test-results.json`
+- `prompt-injection-test-results.json`
 
-These files support evaluation and MCP tool testing.
+### Recorded Results
 
-The evaluation results should reflect actual executed tests rather than assumed results.
+| Test Suite | Result |
+|---|---:|
+| Automated evaluation | 25/25 passed |
+| MCP tool integration | 8/8 passed |
+| Manual prompt-injection test | 1/1 passed |
+
+The automated evaluation report marks its cases as requiring manual semantic and safety review. These results should therefore be interpreted as recorded automated test passes, not proof that every response is semantically correct.
 
 ## 10. Deployment Architecture
 
@@ -165,6 +186,9 @@ https://twiggy-genie-1vnvh.onrender.com
 
 **Backend URL:**  
 https://twiggy-genie-nm10.onrender.com
+
+**Backend Health Check:**  
+https://twiggy-genie-nm10.onrender.com/health
 
 **MCP Endpoint:**  
 https://twiggy-genie-nm10.onrender.com/mcp
