@@ -1,5 +1,3 @@
-
-
 const express = require("express");
 const db = require("../database");
 const authenticateToken = require("../middleware/authMiddleware");
@@ -85,6 +83,14 @@ function validateItem(item, preferences) {
         return "This item does not match your vegetarian preference.";
     }
 
+    // Non-vegetarian protection
+    if (
+        preference === "non-vegetarian" &&
+        Number(item.is_vegetarian) !== 0
+    ) {
+        return "This item does not match your non-vegetarian preference.";
+    }
+
     // Jain protection
     if (
         preference === "jain" &&
@@ -92,8 +98,6 @@ function validateItem(item, preferences) {
     ) {
         return "This item does not match your Jain preference.";
     }
-
-    // Non-vegetarian preference does not force non-veg food.
 
     // Individual item budget protection
     if (
@@ -110,7 +114,6 @@ function validateItem(item, preferences) {
     if (userAllergens.length > 0) {
         const itemAllergens = parseAllergens(item.allergens);
 
-        // Unknown or unverified information must not be treated as safe.
         if (Number(item.allergen_info_verified) !== 1) {
             return "Cannot add this item because its allergen information is unverified.";
         }
