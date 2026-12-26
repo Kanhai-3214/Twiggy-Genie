@@ -20,7 +20,7 @@ const ai = new GoogleGenAI({
 });
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-const MCP_URL = "http://localhost:5001/mcp";
+const MCP_URL = process.env.MCP_URL || "http://localhost:5001/mcp";
 
 const conversations = new Map();
 const pendingActions = new Map();

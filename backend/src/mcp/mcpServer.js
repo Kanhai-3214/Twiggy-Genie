@@ -1,22 +1,26 @@
 
 const express = require("express");
-const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js");
-const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js");
+const {
+    McpServer
+} = require("@modelcontextprotocol/sdk/server/mcp.js");
+const {
+    StreamableHTTPServerTransport
+} = require("@modelcontextprotocol/sdk/server/streamableHttp.js");
 const { z } = require("zod");
 
-const app = express();
-app.use(express.json());
+const router = express.Router();
 
-const API_URL = "http://localhost:5000";
+// Connect to the Commerce API running in the same backend service.
+const API_URL =
+    process.env.API_BASE_URL ||
+    `http://127.0.0.1:${process.env.PORT || 5000}`;
 
-// Create an MCP server with all 8 food-ordering tools
 function createMcpServer(token) {
     const server = new McpServer({
         name: "twiggy-genie",
         version: "1.0.0"
     });
 
-    // Connect MCP tools to the existing Twiggy Commerce API
     async function apiRequest(path, method = "GET", body = null) {
         const options = {
             method,
@@ -26,7 +30,7 @@ function createMcpServer(token) {
             }
         };
 
-        if (body) {
+        if (body !== null) {
             options.body = JSON.stringify(body);
         }
 
@@ -106,7 +110,6 @@ function createMcpServer(token) {
                 const data = await apiRequest(
                     `/api/restaurants/${restaurant_id}/menu`
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -131,7 +134,6 @@ function createMcpServer(token) {
                     "POST",
                     { menu_item_id, quantity }
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -171,7 +173,6 @@ function createMcpServer(token) {
                     "POST",
                     { delivery_address }
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -195,7 +196,6 @@ function createMcpServer(token) {
                     "POST",
                     { confirmation_id }
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -217,7 +217,6 @@ function createMcpServer(token) {
                 const data = await apiRequest(
                     `/api/orders/${order_id}`
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -240,7 +239,6 @@ function createMcpServer(token) {
                     `/api/orders/${order_id}/cancel`,
                     "POST"
                 );
-
                 return success(data);
             } catch (error) {
                 return failure(error);
@@ -251,8 +249,8 @@ function createMcpServer(token) {
     return server;
 }
 
-// Streamable HTTP MCP endpoint
-app.all("/mcp", async (req, res) => {
+// MCP endpoint is mounted inside the main backend server.
+router.all("/mcp", async (req, res) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -271,9 +269,7 @@ app.all("/mcp", async (req, res) => {
         });
 
         await server.connect(transport);
-
         await transport.handleRequest(req, res, req.body);
-
     } catch (error) {
         console.error("MCP server error:", error);
 
@@ -285,9 +281,4 @@ app.all("/mcp", async (req, res) => {
     }
 });
 
-const PORT = 5001;
-
-app.listen(PORT, () => {
-    console.log(`Twiggy Genie MCP server running on port ${PORT}`);
-    console.log(`MCP endpoint: http://localhost:${PORT}/mcp`);
-});
+module.exports = router;
