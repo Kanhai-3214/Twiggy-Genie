@@ -1,12 +1,27 @@
 
 const Database = require("better-sqlite3");
 const path = require("path");
+const fs = require("fs");
 
-const db = new Database(
-    path.join(__dirname, "../../data/twiggy.db")
-);
+// ======================================
+// DATABASE DIRECTORY SETUP
+// ======================================
+
+// Database directory: project-root/data
+const dbDir = path.join(__dirname, "../../data");
+
+// Automatically create directory if missing
+if (!fs.existsSync(dbDir)) {
+    fs.mkdirSync(dbDir, { recursive: true });
+}
+
+// Connect database
+const dbPath = path.join(dbDir, "twiggy.db");
+const db = new Database(dbPath);
 
 db.pragma("foreign_keys = ON");
+
+console.log("Database location:", dbPath);
 
 // ======================================
 // DATABASE MIGRATION HELPER
@@ -409,5 +424,8 @@ console.log("Dietary and allergen fields ready!");
 console.log("Demo menu data initialized!");
 console.log("==================================");
 
-module.exports = db;
+// ======================================
+// EXPORT DATABASE
+// ======================================
 
+module.exports = db;
