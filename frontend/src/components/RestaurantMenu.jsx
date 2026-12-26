@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 
-const API = "http://localhost:5000/api";
+const API = "https://twiggy-genie-nm10.onrender.com/api";
 
 function RestaurantMenu({ restaurant, onBack, onAddToCart, token }) {
     const [menu, setMenu] = useState([]);

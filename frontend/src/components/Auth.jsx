@@ -1,7 +1,8 @@
 
 import React, { useState } from "react";
 
-const API = "http://localhost:5000/api";
+// Use the same deployed backend as app.jsx
+const API = "https://twiggy-genie-nm10.onrender.com/api";
 
 function Auth({ onLogin }) {
     const [mode, setMode] = useState("login");
@@ -18,32 +19,55 @@ function Auth({ onLogin }) {
         setLoading(true);
 
         try {
-            const endpoint = mode === "login" ? "login" : "signup";
+            const endpoint =
+                mode === "login" ? "login" : "signup";
 
-            const body = mode === "login"
-                ? { email, password }
-                : {
-                    name,
-                    email,
-                    password,
-                    food_preference: preference
-                };
+            const body =
+                mode === "login"
+                    ? {
+                        email: email.trim(),
+                        password
+                    }
+                    : {
+                        name: name.trim(),
+                        email: email.trim(),
+                        password,
+                        food_preference: preference
+                    };
 
-            const response = await fetch(`${API}/auth/${endpoint}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body)
-            });
+            const response = await fetch(
+                `${API}/auth/${endpoint}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                }
+            );
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || data.message || "Authentication failed");
+                throw new Error(
+                    data.error ||
+                    data.message ||
+                    "Authentication failed"
+                );
             }
 
+            if (!data.token || !data.user) {
+                throw new Error(
+                    "Login response is missing token or user information."
+                );
+            }
+
+            // Pass authenticated user and token to App.jsx
             onLogin(data.token, data.user);
+
         } catch (err) {
-            setError(err.message);
+            console.error("Authentication error:", err);
+            setError(err.message || "Something went wrong.");
         } finally {
             setLoading(false);
         }
@@ -51,12 +75,19 @@ function Auth({ onLogin }) {
 
     return (
         <section className="auth-card">
-            <h2>{mode === "login" ? "Login to Twiggy Genie" : "Create your account"}</h2>
+
+            <h2>
+                {mode === "login"
+                    ? "Login to Twiggy Genie"
+                    : "Create your account"}
+            </h2>
 
             <form onSubmit={handleSubmit}>
+
                 {mode === "signup" && (
                     <>
                         <input
+                            type="text"
                             placeholder="Your name"
                             value={name}
                             onChange={e => setName(e.target.value)}
@@ -65,12 +96,25 @@ function Auth({ onLogin }) {
 
                         <select
                             value={preference}
-                            onChange={e => setPreference(e.target.value)}
+                            onChange={e =>
+                                setPreference(e.target.value)
+                            }
                         >
-                            <option value="any">Any food preference</option>
-                            <option value="vegetarian">Vegetarian</option>
-                            <option value="non-vegetarian">Non-vegetarian</option>
-                            <option value="jain">Jain</option>
+                            <option value="any">
+                                Any food preference
+                            </option>
+
+                            <option value="vegetarian">
+                                Vegetarian
+                            </option>
+
+                            <option value="non-vegetarian">
+                                Non-vegetarian
+                            </option>
+
+                            <option value="jain">
+                                Jain
+                            </option>
                         </select>
                     </>
                 )}
@@ -92,26 +136,49 @@ function Auth({ onLogin }) {
                     required
                 />
 
-                {error && <p className="error-message">{error}</p>}
+                {error && (
+                    <p className="error-message">
+                        {error}
+                    </p>
+                )}
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Please wait..." : mode === "login" ? "Login" : "Sign Up"}
+                <button
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading
+                        ? "Please wait..."
+                        : mode === "login"
+                            ? "Login"
+                            : "Sign Up"}
                 </button>
+
             </form>
 
             <p>
-                {mode === "login" ? "New here? " : "Already registered? "}
+                {mode === "login"
+                    ? "New here? "
+                    : "Already registered? "}
+
                 <button
                     type="button"
                     className="link-button"
                     onClick={() => {
-                        setMode(mode === "login" ? "signup" : "login");
+                        setMode(
+                            mode === "login"
+                                ? "signup"
+                                : "login"
+                        );
+
                         setError("");
                     }}
                 >
-                    {mode === "login" ? "Create account" : "Login"}
+                    {mode === "login"
+                        ? "Create account"
+                        : "Login"}
                 </button>
             </p>
+
         </section>
     );
 }

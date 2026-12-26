@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Auth from "./components/Auth";
 import RestaurantMenu from "./components/RestaurantMenu";
 
-const API = "http://localhost:5000/api";
+const API = "https://twiggy-genie-nm10.onrender.com/api";
 
 function App() {
     const [restaurants, setRestaurants] = useState([]);
@@ -17,6 +17,11 @@ function App() {
     const [budgetInput, setBudgetInput] = useState("");
     const [budgetSaving, setBudgetSaving] = useState(false);
     const [budgetMessage, setBudgetMessage] = useState("");
+
+    // Food preference settings
+    const [foodPreference, setFoodPreference] = useState("any");
+    const [preferenceSaving, setPreferenceSaving] = useState(false);
+    const [preferenceMessage, setPreferenceMessage] = useState("");
 
     const [orders, setOrders] = useState([]);
     const [ordersLoading, setOrdersLoading] = useState(false);
@@ -66,6 +71,8 @@ function App() {
         );
 
         setBudgetMessage("");
+        setFoodPreference(newUser.food_preference || "any");
+        setPreferenceMessage("");
         setMessage(`Welcome, ${newUser.name}! What would you like to eat?`);
 
         await loadCart(newToken);
@@ -139,6 +146,52 @@ function App() {
             setBudgetMessage(error.message);
         } finally {
             setBudgetSaving(false);
+        }
+    }
+
+    // Save the user's food preference
+    async function handleSaveFoodPreference() {
+        if (!token) {
+            setPreferenceMessage("Please log in first.");
+            return;
+        }
+
+        setPreferenceSaving(true);
+        setPreferenceMessage("");
+
+        try {
+            const response = await fetch(`${API}/auth/preferences`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    food_preference: foodPreference
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.success === false) {
+                throw new Error(
+                    data.message || "Unable to save food preference."
+                );
+            }
+
+            const updatedUser = data.user || data;
+            setUser(previous => ({
+                ...previous,
+                ...updatedUser
+            }));
+            setFoodPreference(
+                updatedUser.food_preference || foodPreference
+            );
+            setPreferenceMessage("Food preference saved successfully.");
+        } catch (error) {
+            setPreferenceMessage(error.message);
+        } finally {
+            setPreferenceSaving(false);
         }
     }
 
@@ -544,6 +597,8 @@ function App() {
                             setChatMessages([]);
                             setBudgetInput("");
                             setBudgetMessage("");
+                            setFoodPreference("any");
+                            setPreferenceMessage("");
                             resetCheckout();
                             setMessage("You have been logged out.");
                         }}>
@@ -848,6 +903,45 @@ function App() {
                                     <p className="hint">
                                         Leave the field empty and save to remove your budget limit.
                                     </p>
+                                </div>
+
+                                {/* FOOD PREFERENCE SETTINGS */}
+                                <div className="restaurant-card">
+                                    <h3>🥗 Food Preferences</h3>
+                                    <p>
+                                        Choose your food preference. Twiggy will use it when checking items before adding them to your cart.
+                                    </p>
+
+                                    <select
+                                        value={foodPreference}
+                                        onChange={event => {
+                                            setFoodPreference(event.target.value);
+                                            setPreferenceMessage("");
+                                        }}
+                                        style={{
+                                            width: "100%",
+                                            padding: "12px",
+                                            margin: "10px 0",
+                                            boxSizing: "border-box"
+                                        }}
+                                    >
+                                        <option value="any">Any</option>
+                                        <option value="vegetarian">Vegetarian</option>
+                                        <option value="non-vegetarian">Non-Vegetarian</option>
+                                    </select>
+
+                                    <button
+                                        onClick={handleSaveFoodPreference}
+                                        disabled={preferenceSaving}
+                                    >
+                                        {preferenceSaving
+                                            ? "Saving..."
+                                            : "Save Food Preference"}
+                                    </button>
+
+                                    {preferenceMessage && (
+                                        <p>{preferenceMessage}</p>
+                                    )}
                                 </div>
 
                                 {cart.length === 0 ? (
