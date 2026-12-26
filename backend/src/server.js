@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
@@ -46,38 +47,14 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Server port
-const PORT = 5000;
+// Render provides the PORT environment variable
+const PORT = process.env.PORT || 5000;
 
-// Start server
-const server = app.listen(PORT, "127.0.0.1", () => {
+// Listen on all network interfaces
+app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log("TwiggyGennie server running!");
     console.log(`Port: ${PORT}`);
     console.log("AI route enabled!");
-    console.log("Server is listening...");
     console.log("--------------------------------");
 });
-
-// Error handling
-server.on("error", (error) => {
-    console.error("SERVER ERROR:", error);
-});
-
-server.on("close", () => {
-    console.log("WARNING: Server was closed!");
-});
-
-process.on("exit", (code) => {
-    console.log("Node process exiting with code:", code);
-});
-
-process.on("uncaughtException", (error) => {
-    console.error("UNCAUGHT EXCEPTION:", error);
-});
-
-process.on("unhandledRejection", (error) => {
-    console.error("UNHANDLED REJECTION:", error);
-});
-
-

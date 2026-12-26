@@ -1,1 +1,1 @@
-console.log("Hello TwiggyGennie!");
+require("./backend/src/server");
